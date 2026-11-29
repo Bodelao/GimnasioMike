@@ -30,7 +30,7 @@
   function weekInfo() {
     const ws = GM.startOfWeek(new Date());
     const sessions = S.sessionsBetween(ws, GM.addDays(ws, 7));
-    const target = S.state.profile.days;
+    const target = S.targetDays();
     return { ws, sessions, done: sessions.length, target, left: Math.max(0, target - sessions.length) };
   }
 
@@ -406,8 +406,14 @@
     const nextId = S.nextDayId();
     view.innerHTML = `
       <section class="card">
-        <div class="card-head"><h3>¿Cuántos días vas a venir?</h3></div>
-        <div class="seg">${[3, 4, 5].map(d => `<button class="${p.days === d ? 'on' : ''}" data-action="set-days" data-days="${d}">${d} días</button>`).join('')}</div>
+        <div class="card-head"><h3>Tu programa</h3></div>
+        <div class="prog-list">
+          ${GM.SAVED_PROGRAMS.map(k => { const sp = GM.PROGRAMS[k]; const on = p.program === k; return `<button class="prog-opt ${on ? 'on' : ''}" data-action="set-program" data-program="${k}" aria-pressed="${on}">
+            <b>${sp.name}</b><small>${sp.days.length} días · ${sp.source}</small></button>`; }).join('')}
+          <button class="prog-opt ${S.usingSaved() ? '' : 'on'}" data-action="set-program" data-program="" aria-pressed="${!S.usingSaved()}">
+            <b>Programa según mis días</b><small>El coach reparte los grupos en 3, 4 o 5 días</small></button>
+        </div>
+        ${S.usingSaved() ? '' : `<div class="seg" style="margin-top:12px">${[3, 4, 5].map(d => `<button class="${p.days === d ? 'on' : ''}" data-action="set-days" data-days="${d}">${d} días</button>`).join('')}</div>`}
         <h2 style="font-size:20px;margin-top:14px">${prog.name}</h2>
         <p class="muted" style="margin:6px 0 0">${prog.why}</p>
       </section>
@@ -676,8 +682,9 @@
         <p class="muted" style="font-size:13px;margin:10px 0 0">"${esc(GM.coach.say('welcome'))}"</p>
       </section>
       <section class="card">
-        <div class="card-head"><h3>Días por semana</h3></div>
-        <div class="seg">${[3, 4, 5].map(d => `<button class="${p.days === d ? 'on' : ''}" data-action="set-days" data-days="${d}">${d} días</button>`).join('')}</div>
+        <div class="card-head"><h3>Días por semana</h3>${S.usingSaved() ? `<small>${S.targetDays()} días (rutina del vídeo)</small>` : ''}</div>
+        <div class="seg">${[3, 4, 5].map(d => `<button class="${p.days === d && !S.usingSaved() ? 'on' : ''}" data-action="set-days" data-days="${d}">${d} días</button>`).join('')}</div>
+        ${S.usingSaved() ? '<p class="muted" style="font-size:12.5px;margin:8px 0 0">Elegir un número de días cambia al programa generado por el coach.</p>' : ''}
       </section>
       <section class="card">
         <div class="row"><div style="flex:1"><h3>Sonido y vibración</h3><small>Al terminar el descanso</small></div>
@@ -784,8 +791,12 @@
       case 'finish-close': lastFinish = null; go('hoy'); break;
 
       // Plan
+      case 'set-program':
+        S.state.profile.program = d.program || null; S.state.rotation = 0; S.save(); render();
+        GM.coach.shout(d.program ? 'Rutina cargada. Lunes empujes y a partir de ahí, ni un día menos.' : 'Vuelves al programa según tus días. Elige cuántos y cúmplelos.');
+        break;
       case 'set-days':
-        S.state.profile.days = Number(d.days); S.state.rotation = 0; S.save(); render();
+        S.state.profile.days = Number(d.days); S.state.profile.program = null; S.state.rotation = 0; S.save(); render();
         GM.coach.shout(`${d.days} días por semana. Te tomo la palabra: no acepto ni uno menos.`);
         break;
       case 'edit-ex': editExerciseModal(d.day, d.id); break;

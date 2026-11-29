@@ -85,6 +85,20 @@ GM.EXERCISES = {
   rueda_abdominal:    { name: 'Rueda abdominal',                group: 'core',    secondary: [],                    type: 'aislamiento', sets: 3, reps: '8-12',  rest: 60,  inc: 0,   tip: 'No dejes caer la cadera. Rango que controles.' },
   elev_piernas:       { name: 'Elevación de piernas colgado',   group: 'core',    secondary: [],                    type: 'aislamiento', sets: 3, reps: '10-15', rest: 60,  inc: 0,   tip: 'Enrolla la pelvis, no balancees.' },
   crunch_polea:       { name: 'Crunch en polea alta',           group: 'core',    secondary: [],                    type: 'aislamiento', sets: 3, reps: '12-15', rest: 60,  inc: 2.5, tip: 'Flexiona la columna, no la cadera.' },
+  // AÑADIDOS PARA LA RUTINA DEL VÍDEO (Empujes / Tirones / Piernas / Torso / Pierna B)
+  press_hombro_mc:    { name: 'Press de hombros con mancuernas', group: 'hombros', secondary: ['triceps'],    type: 'compuesto',   sets: 4, reps: '8-10',  rest: 120, inc: 2,   tip: 'Respaldo casi vertical. Baja hasta la altura de las orejas y empuja sin chocar las mancuernas.' },
+  press_plano_mc:     { name: 'Press plano con mancuernas',      group: 'pecho',   secondary: ['triceps','hombros'], type: 'compuesto', sets: 4, reps: '8-10', rest: 120, inc: 2, tip: 'Escápulas juntas, baja hasta notar el estiramiento del pecho y sube juntando las mancuernas.' },
+  press_inclinado_barra: { name: 'Press inclinado con barra',    group: 'pecho',   secondary: ['hombros','triceps'], type: 'compuesto', sets: 4, reps: '6-8',  rest: 150, inc: 2.5, tip: 'Banco a 30°. Baja la barra a la parte alta del pecho con los codos a 45°.' },
+  peck_deck:          { name: 'Peck deck (aperturas en máquina)', group: 'pecho',  secondary: [],                    type: 'aislamiento', sets: 3, reps: '12-15', rest: 75,  inc: 5,   tip: 'Codos ligeramente flexionados. Junta las manos apretando el pecho 1 s y abre lento.' },
+  ext_triceps_cabeza: { name: 'Extensión de tríceps por encima de la cabeza en polea', group: 'triceps', secondary: [], type: 'aislamiento', sets: 3, reps: '10-12', rest: 75, inc: 2.5, tip: 'De espaldas a la polea, codos apuntando al techo. Estira del todo detrás de la cabeza.' },
+  pullover_polea:     { name: 'Pullover en polea',               group: 'espalda', secondary: [],                    type: 'aislamiento', sets: 3, reps: '12-15', rest: 75,  inc: 2.5, tip: 'Brazos casi rectos, lleva la barra de la altura de la cabeza a los muslos con el dorsal.' },
+  remo_maquina:       { name: 'Remo en máquina',                 group: 'espalda', secondary: ['biceps'],            type: 'compuesto',   sets: 4, reps: '10-12', rest: 90,  inc: 5,   tip: 'Pecho apoyado en el soporte, tira con los codos y junta las escápulas.' },
+  curl_mancuernas:    { name: 'Curl con mancuernas',             group: 'biceps',  secondary: [],                    type: 'aislamiento', sets: 3, reps: '10-12', rest: 60,  inc: 1,   tip: 'Gira la palma hacia arriba al subir. Codos pegados y sin balanceo.' },
+  sentadilla_hack:    { name: 'Sentadilla hack (máquina)',       group: 'cuadriceps', secondary: ['gluteos'],        type: 'compuesto',   sets: 4, reps: '8-10',  rest: 150, inc: 10,  tip: 'Espalda pegada al respaldo, baja profundo controlando y empuja con todo el pie.' },
+  gemelo_prensa:      { name: 'Elevación de gemelos en prensa',  group: 'gemelos', secondary: [],                    type: 'aislamiento', sets: 4, reps: '12-15', rest: 60,  inc: 10,  tip: 'Solo la punta del pie en la plataforma. Estira abajo 2 s y empuja hasta arriba.' },
+  aduccion:           { name: 'Aducción en máquina (aductores)', group: 'isquios', secondary: [],                    type: 'aislamiento', sets: 3, reps: '12-15', rest: 60,  inc: 5,   tip: 'Trabaja la cara interna del muslo. Cierra las piernas apretando y abre despacio.' },
+  pajaros_peck:       { name: 'Pájaros en peck deck',            group: 'hombros', secondary: ['espalda'],           type: 'aislamiento', sets: 3, reps: '12-15', rest: 60,  inc: 2.5, tip: 'Sentado de cara al respaldo, abre los brazos hacia atrás con el deltoide posterior.' },
+
   pallof:             { name: 'Press Pallof',                   group: 'core',    secondary: [],                    type: 'aislamiento', sets: 3, reps: '10-12', rest: 45,  inc: 2.5, tip: 'Antirrotación: que la polea no te gire.' }
 };
 
@@ -149,6 +163,20 @@ GM.DAY_TEMPLATES = {
     exercises: ['sentadilla_bulgara', 'press_inclinado_mc', 'curl_femoral', 'remo_polea_baja', 'hip_thrust', 'aperturas_polea', 'gemelo_pie', 'crunch_polea'] }
 };
 
+/* Rutina del vídeo «Mejor rutina para perder grasa y ganar músculo» (Alberto Mareque, TikTok) */
+Object.assign(GM.DAY_TEMPLATES, {
+  mq_empujes:  { name: 'Lunes · Empujes', short: 'Empujes', focus: 'superior',
+    exercises: ['press_hombro_mc', 'press_plano_mc', 'peck_deck', 'elevaciones_lat', 'ext_triceps_cabeza', 'extension_polea'] },
+  mq_tirones:  { name: 'Martes · Tirones', short: 'Tirones', focus: 'superior',
+    exercises: ['jalon_pecho', 'remo_polea_baja', 'pullover_polea', 'curl_mancuernas', 'curl_inclinado'] },
+  mq_piernas:  { name: 'Miércoles · Piernas', short: 'Piernas', focus: 'inferior',
+    exercises: ['sentadilla_hack', 'peso_muerto_rumano', 'curl_femoral_sent', 'extension_cuad', 'gemelo_prensa', 'aduccion'] },
+  mq_torso:    { name: 'Jueves · Torso', short: 'Torso', focus: 'superior',
+    exercises: ['press_inclinado_barra', 'press_banca', 'remo_maquina', 'elevaciones_lat', 'pajaros_peck', 'curl_barra'] },
+  mq_pierna_b: { name: 'Viernes · Pierna B', short: 'Pierna B', focus: 'inferior',
+    exercises: ['sentadilla_bulgara', 'hip_thrust', 'extension_cuad', 'curl_femoral', 'gemelo_prensa', 'abduccion'] }
+});
+
 /* ---------- Programas según días por semana ---------- */
 GM.PROGRAMS = {
   3: { name: 'Superior / Inferior / Full body',
@@ -164,3 +192,13 @@ GM.PROGRAMS = {
        days: ['empuje', 'tiron', 'inferior_cuad', 'fullbody', 'inferior_post'],
        schedule: ['Lunes', 'Martes', 'Miércoles', 'Viernes', 'Sábado'] }
 };
+
+/* ---------- Rutinas guardadas (se eligen en Plan; tienen sus propios días) ---------- */
+GM.PROGRAMS.mareque = {
+  name: 'Empujes / Tirones / Piernas / Torso / Pierna B',
+  source: 'Alberto Mareque · TikTok',
+  why: 'Rutina del vídeo «Mejor rutina para perder grasa y ganar músculo»: 5 días de lunes a viernes, empujes y tirones al inicio de la semana, dos días de pierna y un día de torso que repite pecho, espalda y hombro.',
+  days: ['mq_empujes', 'mq_tirones', 'mq_piernas', 'mq_torso', 'mq_pierna_b'],
+  schedule: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']
+};
+GM.SAVED_PROGRAMS = ['mareque'];
