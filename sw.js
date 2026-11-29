@@ -3,7 +3,7 @@
    Guarda la app en el móvil para que funcione SIN CONEXIÓN en el gimnasio.
    ⚠️ Sube VERSION cada vez que cambies cualquier archivo de la app.
    ========================================================================== */
-const VERSION = 'gm-v0.4.0';
+const VERSION = 'gm-v0.5.0';
 const ASSETS = [
   './',
   './index.html',

@@ -12,7 +12,7 @@ GM.store = {
   defaults() {
     return {
       version: 1,
-      profile: { name: 'Mike', days: 4, intensity: 2, bodyweight: null, sound: true, theme: { mode: 'dark', accent: 'naranja' } },
+      profile: { name: 'Mike', days: 4, program: 'mareque', intensity: 2, bodyweight: null, sound: true, theme: { mode: 'dark', accent: 'naranja' } },
       overrides: {},     // { exId: { sets, reps } }  ← series/reps personalizadas
       dayCustom: {},     // { dayId: [exId, ...] }    ← ejercicios personalizados por día
       sessions: [],      // histórico de entrenamientos
@@ -27,6 +27,8 @@ GM.store = {
       const saved = raw ? JSON.parse(raw) : null;
       const d = this.defaults();
       this.state = saved ? Object.assign(d, saved, { profile: Object.assign(d.profile, saved.profile || {}) }) : d;
+      // Primera vez con la rutina del vídeo: se activa y empieza por su primer día
+      if (saved && saved.profile && !('program' in saved.profile)) { this.state.rotation = 0; this.save(); }
     } catch (e) {
       console.error('Error leyendo datos', e);
       this.state = this.defaults();
@@ -57,7 +59,10 @@ GM.store = {
     this.save();
   },
 
-  program() { return GM.PROGRAMS[this.state.profile.days]; },
+  /* Programa activo: una rutina guardada (p. ej. la del vídeo) o el generado según los días */
+  program() { return GM.PROGRAMS[this.state.profile.program] || GM.PROGRAMS[this.state.profile.days]; },
+  usingSaved() { return !!GM.PROGRAMS[this.state.profile.program]; },
+  targetDays() { return this.program().days.length; },
 
   dayExercises(dayId) {
     return (this.state.dayCustom[dayId] || GM.DAY_TEMPLATES[dayId].exercises).filter(id => GM.EXERCISES[id]);
@@ -230,7 +235,7 @@ GM.store = {
   weekStreak() {
     let streak = 0;
     let wk = GM.startOfWeek(new Date());
-    const target = this.state.profile.days;
+    const target = this.targetDays();
     // la semana actual cuenta si ya está cumplida
     const thisWeek = this.sessionsBetween(wk, GM.addDays(wk, 7)).length;
     if (thisWeek >= target) streak++;

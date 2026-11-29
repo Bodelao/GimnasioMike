@@ -421,6 +421,41 @@ GM.anim = (() => {
     ]
   };
 
+  /* ---------- Ejercicios de la rutina del vídeo ---------- */
+  // mismo movimiento que otro ejercicio ya animado
+  A.press_hombro_mc = A.press_arnold;
+  A.curl_mancuernas = A.curl_martillo;
+  A.sentadilla_hack = A.sentadilla;
+  A.remo_maquina = A.remo_polea_baja;
+  A.press_inclinado_barra = { eq: [A.press_inclinado_mc.eq[0], A.press_inclinado_mc.eq[1], A.press_inclinado_mc.eq[2], plate('w1', 13)], poses: A.press_inclinado_mc.poses };
+  A.press_plano_mc = { eq: [...bench(40, 96, 100), db('w1')], poses: benchPress.poses };
+  A.peck_deck = {
+    view: 'front',
+    eq: [{ k: 'rect', x: 94, y: 40, w: 12, h: 74, r: 3, fixed: true }, { k: 'rect', x: 72, y: 112, w: 56, h: 7, r: 2 }, { k: 'rect', x: 97, y: 119, w: 6, h: 41 }, grip('w1'), grip('w2')],
+    poses: [
+      { hip: [100, 108], t: 180, a1: [96, 150], l1: legTo(114, 156, [1, 0]) },
+      { hip: [100, 108], t: 180, a1: [-22, 172], l1: legTo(114, 156, [1, 0]) }
+    ]
+  };
+  A.pajaros_peck = {
+    view: 'front', flip: true,
+    eq: [{ k: 'rect', x: 72, y: 112, w: 56, h: 7, r: 2 }, { k: 'rect', x: 97, y: 119, w: 6, h: 41 }, grip('w1'), grip('w2')],
+    poses: [
+      { hip: [100, 108], t: 180, a1: [-40, -40], l1: legTo(114, 156, [1, 0]) },
+      { hip: [100, 108], t: 180, a1: [88, 90], l1: legTo(114, 156, [1, 0]) }
+    ]
+  };
+  A.ext_triceps_cabeza = {
+    eq: [cable(40, 150, 'w1'), grip('w1')],
+    poses: [P(STAND, { t: 172, a1: [168, -20] }), P(STAND, { t: 172, a1: [166, 172] })]
+  };
+  A.pullover_polea = {
+    eq: [cable(170, 8, 'w1'), grip('w1')],
+    poses: [P(STAND, { hip: [92, 96], t: 160, a1: [148, 150] }), P(STAND, { hip: [92, 96], t: 160, a1: [12, 14] })]
+  };
+  A.gemelo_prensa = A.gemelo_pie;
+  A.aduccion = { view: 'front', thighScale: 0.5, eq: A.abduccion.eq, poses: [A.abduccion.poses[1], A.abduccion.poses[0]] };
+
   /* ---------- Resolución de la pose ---------- */
   function ik(root, target, a, b, hint) {
     const v = sub(target, root);
