@@ -168,11 +168,11 @@ Object.assign(GM.DAY_TEMPLATES, {
   mq_empujes:  { name: 'Lunes · Empujes', short: 'Empujes', focus: 'superior',
     exercises: ['press_hombro_mc', 'press_plano_mc', 'peck_deck', 'elevaciones_lat', 'ext_triceps_cabeza', 'extension_polea'] },
   mq_tirones:  { name: 'Martes · Tirones', short: 'Tirones', focus: 'superior',
-    exercises: ['jalon_pecho', 'remo_polea_baja', 'pullover_polea', 'curl_mancuernas', 'curl_inclinado'] },
+    exercises: ['jalon_pecho', 'remo_polea_baja', 'pullover_polea', 'curl_mancuernas', 'curl_inclinado', 'elev_piernas'] },
   mq_piernas:  { name: 'Miércoles · Piernas', short: 'Piernas', focus: 'inferior',
     exercises: ['sentadilla_hack', 'peso_muerto_rumano', 'curl_femoral_sent', 'extension_cuad', 'gemelo_prensa', 'aduccion'] },
   mq_torso:    { name: 'Jueves · Torso', short: 'Torso', focus: 'superior',
-    exercises: ['press_inclinado_barra', 'press_banca', 'remo_maquina', 'elevaciones_lat', 'pajaros_peck', 'curl_barra'] },
+    exercises: ['press_inclinado_barra', 'press_banca', 'remo_maquina', 'elevaciones_lat', 'pajaros_peck', 'curl_barra', 'crunch_polea'] },
   mq_pierna_b: { name: 'Viernes · Pierna B', short: 'Pierna B', focus: 'inferior',
     exercises: ['sentadilla_bulgara', 'hip_thrust', 'extension_cuad', 'curl_femoral', 'gemelo_prensa', 'abduccion'] }
 });
@@ -197,7 +197,7 @@ GM.PROGRAMS = {
 GM.PROGRAMS.mareque = {
   name: 'Empujes / Tirones / Piernas / Torso / Pierna B',
   source: 'Alberto Mareque · TikTok',
-  why: 'Rutina del vídeo «Mejor rutina para perder grasa y ganar músculo»: 5 días de lunes a viernes, empujes y tirones al inicio de la semana, dos días de pierna y un día de torso que repite pecho, espalda y hombro.',
+  why: 'Rutina del vídeo «Mejor rutina para perder grasa y ganar músculo»: 5 días de lunes a viernes, empujes y tirones al inicio de la semana, dos días de pierna y un día de torso que repite pecho, espalda y hombro. El coach ha añadido core el martes y el jueves (el vídeo no lo incluía).',
   days: ['mq_empujes', 'mq_tirones', 'mq_piernas', 'mq_torso', 'mq_pierna_b'],
   schedule: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']
 };
