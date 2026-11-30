@@ -702,17 +702,22 @@ GM.anim = (() => {
     live.forEach(el => {
       if (!el.isConnected) { live.delete(el); io && io.unobserve(el); return; }
       if (io && !visible.has(el)) return;
+      if (el.classList.contains('has-gif')) return; // la animación 3D ya se mueve sola
       const svg = el.firstElementChild;
       if (svg) svg.innerHTML = render(el.dataset.anim, now - t0 + (Number(el.dataset.offset) || 0), el.dataset.group, reduced);
     });
     if (!live.size) { cancelAnimationFrame(raf); raf = null; }
   }
 
+  /* Con conexión y si existe, muestra la animación 3D de ExerciseDB encima de la
+     figura; si no carga (sin conexión, servidor caído) se quita y queda la figura. */
   function html(key, group = '', cls = '') {
     if (!A[key]) return '';
-    return `<div class="anim ${cls}" data-anim="${key}" data-group="${group || ''}" role="img" aria-label="Animación de la técnica">
-      <svg viewBox="0 0 200 170" preserveAspectRatio="xMidYMid meet">${render(key, 0, group)}</svg></div>`;
+    const gif = GM.GIFS && GM.GIFS[key] && navigator.onLine !== false ? GM.GIF_BASE + GM.GIFS[key] + '.gif' : '';
+    return `<div class="anim ${cls} ${gif ? 'has-gif' : ''}" data-anim="${key}" data-group="${group || ''}" role="img" aria-label="Animación de la técnica">
+      <svg viewBox="0 0 200 170" preserveAspectRatio="xMidYMid meet">${render(key, 0, group)}</svg>${gif ? `<img class="anim-gif" src="${gif}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="GM.anim.gifFail(this)">` : ''}</div>`;
   }
+  function gifFail(img) { const el = img.parentNode; if (el) el.classList.remove('has-gif'); img.remove(); }
 
   function scan(root = document) {
     root.querySelectorAll('.anim[data-anim]').forEach(el => {
@@ -723,5 +728,5 @@ GM.anim = (() => {
     if (live.size && !raf) raf = requestAnimationFrame(loop);
   }
 
-  return { html, scan, render, has: key => !!A[key], keys: () => Object.keys(A), LIB: A };
+  return { html, scan, render, gifFail, has: key => !!A[key], hasGif: key => !!(GM.GIFS && GM.GIFS[key]), keys: () => Object.keys(A), LIB: A };
 })();

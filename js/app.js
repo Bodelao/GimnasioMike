@@ -24,6 +24,17 @@
       <div style="flex:1;min-width:0"><b>${w.name}</b><div class="muted" style="font-size:13px">${w.detail}</div></div>
       ${w.anim ? `<button class="warm-anim" data-action="tech" data-key="${w.anim}" data-group="${gkey || ''}" data-title="${esc(w.name)}" data-detail="${esc(w.detail)}" aria-label="Ver ${esc(w.name)} en grande">${GM.anim.html(w.anim, gkey, 'mini')}</button>` : ''}
     </div>`;
+  /* Mini reproductor de música */
+  const musicBar = () => {
+    const t = GM.music.current(), on = GM.music.playing();
+    return `<div class="music-bar" id="music-bar">
+      <span class="music-eq ${on ? 'on' : ''}" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="music-info"><b>${esc(t.title)}</b><small>${on ? esc(t.mood) : 'Música en pausa'}</small></div>
+      <button class="icon-btn" data-action="music-prev" aria-label="Anterior">⏮</button>
+      <button class="music-play" data-action="music-toggle" aria-label="${on ? 'Pausar' : 'Reproducir'}">${on ? '❚❚' : '▶'}</button>
+      <button class="icon-btn" data-action="music-next" aria-label="Siguiente">⏭</button>
+    </div>`;
+  };
   const groupChip = g => `<span class="chip"><i style="background:${GM.GROUPS[g].color}"></i>${GM.GROUPS[g].name}</span>`;
   const scheme = ex => `${ex.sets}×${ex.reps}${ex.unit === 'seg' ? ' s' : ''}`;
 
@@ -228,6 +239,7 @@
         </div>
         <div class="row" style="margin-top:10px"><div class="progress" style="flex:1"><div style="width:${total ? (done / total) * 100 : 0}%"></div></div><small class="kbd">${done}/${total}</small></div>
       </section>
+      ${musicBar()}
 
       <details class="card" ${warmDone < warmItems.length && done === 0 ? 'open' : ''}>
         <summary class="row" style="cursor:pointer;list-style:none">
@@ -357,6 +369,36 @@
       <div class="grid-2"><button class="btn" data-close>Volver</button><button class="btn primary" data-action="finish-confirm">Guardar 🏁</button></div>`);
   }
 
+  /* ---------------- Apple Salud ---------------- */
+  function healthSteps() {
+    const name = esc(GM.health.cfg().shortcut);
+    return `<p class="muted" style="font-size:13px;margin:0">Se hace una sola vez, en el iPhone. Tarda unos 3 minutos.</p>
+      <ol class="steps">
+        <li>Abre la app <b>Atajos</b> y pulsa <b>+</b>. Ponle de nombre exactamente <b>${name}</b>.</li>
+        <li>Toca el nombre del atajo arriba → <b>ⓘ Detalles</b> → activa <b>Mostrar en la hoja de compartir</b> y en <b>Tipos</b> deja solo <b>Texto</b>. Así el atajo recibe los datos de la app.</li>
+        <li>Añade la acción <b>Obtener diccionario de la entrada</b> (usa la «Entrada del atajo»).</li>
+        <li>Añade 3 acciones <b>Obtener valor del diccionario</b> con las claves <b>inicio</b>, <b>minutos</b> y <b>kcal</b>.</li>
+        <li>Añade la acción <b>Registrar entrenamiento</b> y rellena:<br>
+          · Tipo: <b>Entrenamiento de fuerza tradicional</b><br>
+          · Fecha: el valor <b>inicio</b><br>
+          · Duración: el valor <b>minutos</b> (en minutos)<br>
+          · Calorías: el valor <b>kcal</b> (en kcal)</li>
+        <li>Guarda. La primera vez que se ejecute, iOS te pedirá permiso para escribir en Salud: acéptalo.</li>
+        <li>Vuelve aquí, activa <b>Enviar a Apple Salud</b> y pulsa <b>Probar</b>. Comprueba en la app Salud → Actividad → Entrenamientos que aparece con la duración correcta.</li>
+      </ol>
+      <p class="muted" style="font-size:12.5px;margin:0">Datos que envía la app: ${esc(JSON.stringify(Object.keys(GM.health.payload({ date: new Date().toISOString(), duration: 60, dayName: '', totalSets: 0, volume: 0 }))).replace(/[\[\]"]/g, '').replace(/,/g, ', '))}.</p>`;
+  }
+
+  function healthCard(session) {
+    if (!GM.health.cfg().enabled && !GM.health.isIOS()) return '';
+    if (!GM.health.cfg().enabled) return `<section class="card"><div class="row"><span style="font-size:22px">❤️</span>
+      <div style="flex:1"><b>¿Guardar tus entrenos en Apple Salud?</b><div class="muted" style="font-size:13px">Actívalo en Ajustes → Apple Salud.</div></div></div></section>`;
+    const sent = session.healthSent;
+    return `<section class="card"><div class="row"><span style="font-size:22px">❤️</span>
+      <div style="flex:1"><b>Apple Salud</b><div class="muted" style="font-size:13px">${sent ? 'Enviado al atajo. Si no aparece en Salud, revisa el atajo.' : `${session.duration} min · ~${GM.health.kcal(session)} kcal de fuerza`}</div></div>
+      <button class="btn ${sent ? '' : 'primary'} sm" data-action="health-send" data-id="${session.id}">${sent ? 'Reenviar' : 'Enviar'}</button></div></section>`;
+  }
+
   function renderFinish() {
     const { session, prs } = lastFinish;
     const incomplete = session.totalSets < session.plannedSets;
@@ -374,6 +416,7 @@
       </section>
       ${prs.length ? `<section class="card"><div class="card-head"><h3>🏆 Récords personales</h3></div>
         ${prs.map(p => `<div class="ex-item" style="margin-bottom:6px"><div class="info"><div class="name">${GM.EXERCISES[p.exId].name}</div><div class="meta">1RM estimado</div></div><div class="scheme">${p.e1rm} kg</div></div>`).join('')}</section>` : ''}
+      ${healthCard(session)}
       <button class="btn primary block lg" data-action="finish-close">Hecho</button>`;
     if (prs.length) setTimeout(() => GM.coach.shout('pr', { exercise: GM.EXERCISES[prs[0].exId].name.toUpperCase() }), 600);
   }
@@ -452,7 +495,7 @@
     const best = S.bestE1RM(id);
     const last = S.lastPerformance(id);
     openModal(ex.name, `
-      ${GM.anim.html(id, ex.group, 'big')}
+      ${GM.anim.html(id, ex.group, 'big')}${GM.anim.hasGif(id) ? '<div class="anim-credit">Animación 3D: ExerciseDB · sin conexión se ve la figura</div>' : ''}
       <div class="chips">${groupChip(ex.group)}${(ex.secondary || []).map(groupChip).join('')}</div>
       <div class="tip" style="font-size:13px;color:var(--text-2)">💡 ${ex.tip}</div>
       ${videoBtn(ex.name)}
@@ -649,6 +692,7 @@
         <tbody>${s.exercises.map(e => `<tr><td>${GM.EXERCISES[e.exId] ? GM.EXERCISES[e.exId].name : e.exId} ${(s.prs || []).includes(e.exId) ? '<span class="badge-pr">PR</span>' : ''}</td>
           <td>${e.sets.map(x => `${x.w}×${x.r}`).join(' · ')}</td></tr>`).join('')}</tbody></table>
       ${s.notes ? `<div class="tip" style="font-size:13px">📝 ${esc(s.notes)}</div>` : ''}
+      ${GM.health.cfg().enabled ? `<button class="btn block" data-action="health-send" data-id="${s.id}">❤️ ${s.healthSent ? 'Reenviar' : 'Enviar'} a Apple Salud</button>` : ''}
       <button class="btn danger block" data-action="delete-session" data-id="${s.id}">Eliminar sesión</button>`);
   }
 
@@ -685,6 +729,31 @@
         <div class="card-head"><h3>Días por semana</h3>${S.usingSaved() ? `<small>${S.targetDays()} días (rutina del vídeo)</small>` : ''}</div>
         <div class="seg">${[3, 4, 5].map(d => `<button class="${p.days === d && !S.usingSaved() ? 'on' : ''}" data-action="set-days" data-days="${d}">${d} días</button>`).join('')}</div>
         ${S.usingSaved() ? '<p class="muted" style="font-size:12.5px;margin:8px 0 0">Elegir un número de días cambia al programa generado por el coach.</p>' : ''}
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>🎵 Música</h3><small id="music-cached"></small></div>
+        ${musicBar()}
+        <div class="row" style="margin:12px 0 8px"><div style="flex:1"><b>Empezar al entrenar</b><div class="muted" style="font-size:12.5px">Suena al pulsar «¡A entrenar!» y se para al terminar</div></div>
+          <button class="check ${GM.music.cfg().autoplay ? 'on' : ''}" data-action="music-autoplay" aria-label="Empezar al entrenar">✓</button></div>
+        <div class="row" style="margin-bottom:8px"><div style="flex:1"><b>Orden aleatorio</b></div>
+          <button class="check ${GM.music.cfg().shuffle ? 'on' : ''}" data-action="music-shuffle" aria-label="Orden aleatorio">✓</button></div>
+        <label class="field">Volumen<input type="range" min="0" max="1" step="0.05" value="${GM.music.cfg().volume}" data-music="volume"></label>
+        <button class="btn block" style="margin-top:12px" data-action="music-download">⬇️ Descargar para usar sin conexión (12 MB)</button>
+        <details class="table-toggle"><summary>Canciones y créditos</summary>
+          <ol class="steps" style="margin-top:8px">${GM.MUSIC.map(t => `<li><b>${t.title}</b> <span class="muted">· ${t.mood}</span></li>`).join('')}</ol>
+          <p class="muted" style="font-size:12px">${GM.MUSIC_CREDIT}. Animaciones 3D de los ejercicios: ExerciseDB.</p>
+        </details>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>❤️ Apple Salud</h3><small>${GM.health.cfg().enabled ? 'Activado' : 'Desactivado'}</small></div>
+        <p class="muted" style="font-size:13px;margin:-4px 0 12px">Al terminar cada entrenamiento la app abre el atajo <b>${esc(GM.health.cfg().shortcut)}</b>, que lo guarda en Salud como entrenamiento de fuerza con su duración y calorías estimadas${p.bodyweight ? '' : ` (pon tu peso en Perfil para calcularlas mejor; ahora usa ${GM.health.DEFAULT_KG} kg)`}.</p>
+        <div class="row" style="margin-bottom:12px"><div style="flex:1"><b>Enviar a Apple Salud</b><div class="muted" style="font-size:12.5px">Solo en iPhone</div></div>
+          <button class="check ${GM.health.cfg().enabled ? 'on' : ''}" data-action="health-toggle" aria-label="Enviar a Apple Salud">✓</button></div>
+        <label class="field">Nombre del atajo<input class="input" data-health="shortcut" value="${esc(GM.health.cfg().shortcut)}"></label>
+        <div class="grid-2" style="margin-top:12px">
+          <button class="btn" data-action="health-help">📋 Cómo crear el atajo</button>
+          <button class="btn" data-action="health-test">🧪 Probar</button>
+        </div>
       </section>
       <section class="card">
         <div class="row"><div style="flex:1"><h3>Sonido y vibración</h3><small>Al terminar el descanso</small></div>
@@ -744,6 +813,7 @@
       case 'start':
         if (a) { closeModal(); return go('hoy'); }
         S.startSession(d.day); closeModal(); go('hoy');
+        if (GM.music.cfg().autoplay) GM.music.play();
         GM.pwa.keepAwake(true);
         GM.coach.shout('start');
         break;
@@ -781,11 +851,14 @@
         openModal('¿Abandonar?', `<p>¿Te vas a rajar, ${esc(S.state.profile.name)}? Se perderá lo que llevas de sesión.</p>
           <div class="grid-2"><button class="btn primary" data-close>¡Sigo! 💪</button><button class="btn danger" data-action="cancel-confirm">Abandonar</button></div>`);
         break;
-      case 'cancel-confirm': S.cancelSession(); rest.stop(); GM.pwa.keepAwake(false); closeModal(); go('hoy'); break;
+      case 'cancel-confirm': GM.music.pause(); S.cancelSession(); rest.stop(); GM.pwa.keepAwake(false); closeModal(); go('hoy'); break;
       case 'finish': finishSession(); break;
       case 'finish-confirm': {
         const notes = ($('#finish-notes') || {}).value || '';
+        GM.music.pause();
         lastFinish = S.finishSession(notes); rest.stop(); GM.pwa.keepAwake(false); closeModal(); go('hoy');
+        // Envío automático a Apple Salud (dentro del toque del usuario, para que iOS abra Atajos)
+        if (lastFinish && GM.health.cfg().enabled && GM.health.isIOS()) { GM.health.send(lastFinish.session); render(); }
         break;
       }
       case 'finish-close': lastFinish = null; go('hoy'); break;
@@ -839,12 +912,45 @@
 
       // Técnica y tema
       case 'tech':
-        openModal(d.title, `${GM.anim.html(d.key, d.group, 'big')}
+        openModal(d.title, `${GM.anim.html(d.key, d.group, 'big')}${GM.anim.hasGif(d.key) ? '<div class="anim-credit">Animación 3D: ExerciseDB · sin conexión se ve la figura</div>' : ''}
           <div class="tip" style="font-size:14px;color:var(--text-2)">💡 ${esc(d.detail)}</div>
           ${videoBtn(d.title)}`);
         break;
       case 'set-mode': GM.theme.set({ mode: d.mode }); render(); break;
       case 'set-accent': GM.theme.set({ accent: d.accent }); render(); break;
+
+      // Música
+      case 'music-toggle': GM.music.toggle(); break;
+      case 'music-next': GM.music.next(); break;
+      case 'music-prev': GM.music.prev(); break;
+      case 'music-autoplay': GM.music.setCfg({ autoplay: !GM.music.cfg().autoplay }); render(); break;
+      case 'music-shuffle': GM.music.setCfg({ shuffle: !GM.music.cfg().shuffle }); render(); break;
+      case 'music-download':
+        el.disabled = true;
+        GM.music.downloadAll((n, t) => { el.textContent = `Descargando… ${n}/${t}`; }).then(n => {
+          el.textContent = n === GM.MUSIC.length ? '✅ Música guardada en el móvil' : `⚠️ Guardadas ${n}/${GM.MUSIC.length}. Inténtalo con conexión`;
+          el.disabled = false; updateMusicCached();
+        });
+        break;
+
+      // Apple Salud
+      case 'health-toggle':
+        S.state.profile.health = Object.assign(GM.health.cfg(), { enabled: !GM.health.cfg().enabled }); S.save(); render();
+        if (GM.health.cfg().enabled && !GM.health.isIOS()) GM.coach.shout('Apple Salud solo funciona en iPhone. Actívalo desde allí.');
+        break;
+      case 'health-help': openModal('Atajo para Apple Salud', healthSteps()); break;
+      case 'health-test': {
+        if (!GM.health.isIOS()) { GM.coach.shout('Esto se prueba en el iPhone, con la app Atajos.'); break; }
+        const demo = { id: 'test', date: new Date(Date.now() - 45 * 60000).toISOString(), duration: 45, dayName: 'Prueba', totalSets: 0, volume: 0 };
+        window.location.href = GM.health.url(demo);
+        break;
+      }
+      case 'health-send': {
+        const s = (lastFinish && lastFinish.session.id === d.id) ? lastFinish.session : S.state.sessions.find(x => x.id === d.id);
+        if (!GM.health.isIOS()) { GM.coach.shout('Abre la app en el iPhone para enviarlo a Apple Salud.'); break; }
+        GM.health.send(s); closeModal(); render();
+        break;
+      }
 
       // App
       case 'install':
@@ -883,6 +989,11 @@
       const s = S.state.active.exercises[t.dataset.ei].sets[t.dataset.si];
       s[t.dataset.field] = t.value.replace(',', '.');
       S.save();
+    } else if (t.matches('[data-music="volume"]')) {
+      GM.music.setVolume(Number(t.value));
+    } else if (t.matches('[data-health]')) {
+      S.state.profile.health = Object.assign(GM.health.cfg(), { shortcut: t.value.trim() || 'Carmaikel Salud' });
+      S.save();
     } else if (t.matches('[data-pf]')) {
       const k = t.dataset.pf;
       S.state.profile[k] = k === 'bodyweight' ? (t.value ? Number(t.value.replace(',', '.')) : null) : t.value;
@@ -913,6 +1024,10 @@
   });
   if (S.state.active) GM.pwa.keepAwake(true);
   GM.theme.apply();
+  // el mini reproductor se actualiza solo, sin repintar la pantalla
+  GM.music.onChange(() => { const bar = $('#music-bar'); if (bar) bar.outerHTML = musicBar(); });
+  function updateMusicCached() { const el = $('#music-cached'); if (el) GM.music.cachedCount().then(n => { el.textContent = n ? `${n}/${GM.MUSIC.length} sin conexión` : ''; }); }
+  document.addEventListener('click', e => { if (e.target.closest('[data-tab="ajustes"]')) setTimeout(updateMusicCached, 50); });
   document.addEventListener('gm:theme', () => { if (!S.state.active) render(); });
 
   render();

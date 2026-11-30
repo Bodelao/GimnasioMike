@@ -3,7 +3,8 @@
    Guarda la app en el móvil para que funcione SIN CONEXIÓN en el gimnasio.
    ⚠️ Sube VERSION cada vez que cambies cualquier archivo de la app.
    ========================================================================== */
-const VERSION = 'gm-v0.5.0';
+const VERSION = 'gm-v0.7.0';
+const MUSIC_CACHE = 'gm-music-v1'; // separada: no se borra al actualizar la app
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +17,8 @@ const ASSETS = [
   './js/anim.js',
   './js/theme.js',
   './js/pwa.js',
+  './js/health.js',
+  './js/music.js',
   './js/app.js',
   './img/coach.jpg',
   './icons/favicon-32.png',
@@ -34,7 +37,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== MUSIC_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -49,6 +52,7 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (new URL(req.url).pathname.includes('/music/')) { event.respondWith(musicResponse(req)); return; }
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(cached => {
@@ -62,3 +66,36 @@ self.addEventListener('fetch', event => {
     })
   );
 });
+
+/* Música: se guarda completa la primera vez y se sirve por rangos (el audio
+   pide trozos con «Range» y la caché solo guarda respuestas completas). */
+async function musicResponse(req) {
+  const cache = await caches.open(MUSIC_CACHE);
+  let res = await cache.match(req.url);
+  if (!res) {
+    try {
+      res = await fetch(req.url);
+    } catch (e) {
+      return new Response('', { status: 503, statusText: 'Sin conexión' });
+    }
+    if (res.status !== 200) return res;
+    await cache.put(req.url, res.clone());
+  }
+  const range = req.headers.get('range');
+  if (!range) return res;
+  const buf = await res.arrayBuffer();
+  const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+  const size = buf.byteLength;
+  let start = m[1] ? Number(m[1]) : 0;
+  let end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (!m[1] && m[2]) { start = Math.max(0, size - Number(m[2])); end = size - 1; }
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': res.headers.get('Content-Type') || 'audio/mpeg',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
