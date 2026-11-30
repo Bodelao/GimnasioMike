@@ -26,6 +26,15 @@
     </div>`;
   /* Mini reproductor de música */
   const musicBar = () => {
+    if (GM.music.cfg().source === 'apple') {
+      const key = GM.applemusic.forDay(S.state.active ? S.state.active.dayId : S.nextDayId());
+      return `<div class="music-bar" id="music-bar">
+        <span class="am-badge" aria-hidden="true"></span>
+        <div class="music-info"><b>${esc(GM.applemusic.listName(key))}</b><small>Apple Music · ${GM.PLAYLISTS[key].songs.length} canciones</small></div>
+        <button class="btn-ghost sm" data-action="am-lists">Listas</button>
+        <button class="music-play" data-action="am-play" data-key="${key}" aria-label="Poner en Apple Music">▶</button>
+      </div>`;
+    }
     const t = GM.music.current(), on = GM.music.playing();
     return `<div class="music-bar" id="music-bar">
       <span class="music-eq ${on ? 'on' : ''}" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -367,6 +376,51 @@
       ${pending ? `<p style="color:var(--warn)">⚠️ Te quedan <b>${pending}</b> series sin marcar.</p>` : '<p>💪 Todas las series completadas. Así se hace.</p>'}
       <label class="field">Notas de la sesión (opcional)<textarea id="finish-notes" class="input" rows="3" placeholder="Sensaciones, molestias, energía..."></textarea></label>
       <div class="grid-2"><button class="btn" data-close>Volver</button><button class="btn primary" data-action="finish-confirm">Guardar 🏁</button></div>`);
+  }
+
+  /* ---------------- Apple Music ---------------- */
+  function amListsModal() {
+    const today = GM.applemusic.forDay(S.state.active ? S.state.active.dayId : S.nextDayId());
+    const created = GM.applemusic.cfg().created;
+    openModal('Listas del coach', `
+      <p class="muted" style="font-size:13px;margin:0">Elegidas por tu coach para cada tipo de día y comprobadas en Apple Music España. Crea cada lista una vez; después «▶» la pone a sonar. Toca una canción para abrirla en Apple Music.</p>
+      ${Object.entries(GM.PLAYLISTS).map(([k, pl]) => `
+        <section class="pl-card ${k === today ? 'today' : ''}">
+          <div class="row">
+            <div style="flex:1;min-width:0"><b class="pl-name">${esc(pl.name)}${k === today ? ' <span class="pill accent">hoy</span>' : ''}</b>
+              <div class="muted" style="font-size:12.5px">${esc(pl.vibe)} · ${pl.songs.length} canciones · ${pl.min} min</div></div>
+            <button class="btn sm ${created[k] ? '' : 'primary'}" data-action="am-create" data-key="${k}">${created[k] ? 'Volver a crear' : 'Crear'}</button>
+            <button class="music-play" data-action="am-play" data-key="${k}" aria-label="Poner ${esc(pl.name)}">▶</button>
+          </div>
+          <details><summary class="muted" style="font-size:13px;margin-top:8px;cursor:pointer">Ver canciones</summary>
+            <div class="pl-songs">${pl.songs.map(s => `<a class="pl-song" href="${s.url}" target="_blank" rel="noopener">
+              <img src="${s.art}" alt="" loading="lazy" width="40" height="40"><span><b>${esc(s.t)}</b><small>${esc(s.a)}</small></span></a>`).join('')}</div>
+          </details>
+        </section>`).join('')}
+      <button class="btn block" data-action="am-help">📋 Cómo crear el atajo «${esc(GM.applemusic.cfg().shortcut)}»</button>`);
+  }
+
+  function amSteps() {
+    const name = esc(GM.applemusic.cfg().shortcut);
+    return `<p class="muted" style="font-size:13px;margin:0">Se hace una sola vez en el iPhone (unos 5 minutos). Necesitas suscripción a Apple Music.</p>
+      <ol class="steps">
+        <li>Abre <b>Atajos</b>, pulsa <b>+</b> y llámalo exactamente <b>${name}</b>. En <b>ⓘ Detalles</b> activa <b>Mostrar en la hoja de compartir</b> con tipo <b>Texto</b>.</li>
+        <li>Añade <b>Obtener diccionario de la entrada</b> (con la «Entrada del atajo»).</li>
+        <li>Añade <b>Obtener valor del diccionario</b> con la clave <b>accion</b>.</li>
+        <li>Añade <b>Si</b>: «Valor del diccionario» <b>es</b> <b>reproducir</b>. Dentro del «Si»:<br>
+          · <b>Obtener valor del diccionario</b> clave <b>lista</b> (del Diccionario del paso 2)<br>
+          · <b>Buscar listas de reproducción</b> donde <b>Nombre</b> es ese valor<br>
+          · <b>Reproducir música</b> con las listas encontradas</li>
+        <li>En <b>De lo contrario</b>:<br>
+          · <b>Obtener valor del diccionario</b> clave <b>lista</b> → <b>Crear lista de reproducción</b> con ese nombre<br>
+          · <b>Obtener valor del diccionario</b> clave <b>canciones</b> → <b>Repetir con cada</b>:<br>
+          &nbsp;&nbsp;– <b>Buscar en iTunes Store</b>: Canciones, término «Elemento repetido», límite <b>1</b><br>
+          &nbsp;&nbsp;– <b>Añadir a la lista de reproducción</b>: la lista creada<br>
+          · Al terminar el «Repetir», <b>Mostrar notificación</b> «Lista creada»</li>
+        <li>Guarda. Vuelve a la app, abre <b>Ver las listas</b> y pulsa <b>Crear</b> en cada una. Acepta los permisos que pida Atajos.</li>
+        <li>Comprueba en la app Música que aparecen las listas «Carmaikel · …». Luego prueba <b>▶</b>.</li>
+      </ol>
+      <p class="muted" style="font-size:12.5px;margin:0">Si alguna canción no se añade, ábrela desde «Ver canciones» y usa <b>Añadir a una lista</b> en Apple Music.</p>`;
   }
 
   /* ---------------- Apple Salud ---------------- */
@@ -732,13 +786,26 @@
       </section>
       <section class="card">
         <div class="card-head"><h3>🎵 Música</h3><small id="music-cached"></small></div>
+        <div class="seg" style="margin-bottom:12px">
+          <button class="${GM.music.cfg().source !== 'apple' ? 'on' : ''}" data-action="am-source" data-source="app">Música de la app</button>
+          <button class="${GM.music.cfg().source === 'apple' ? 'on' : ''}" data-action="am-source" data-source="apple">Apple Music</button>
+        </div>
         ${musicBar()}
+        ${GM.music.cfg().source === 'apple' ? `
+          <p class="muted" style="font-size:13px;margin:12px 0">El coach ha preparado <b>6 listas</b> (calentamiento, empujes, tirones, piernas, torso y pierna B). Con el atajo <b>${esc(GM.applemusic.cfg().shortcut)}</b> se crean en tu Apple Music y al entrenar suena la del día.</p>
+          <div class="row" style="margin-bottom:12px"><div style="flex:1"><b>Poner la lista al entrenar</b><div class="muted" style="font-size:12.5px">Al pulsar «¡A entrenar!» se abre un momento Atajos y empieza la lista del día</div></div>
+            <button class="check ${GM.music.cfg().autoplay ? 'on' : ''}" data-action="music-autoplay" aria-label="Poner la lista al entrenar">✓</button></div>
+          <label class="field">Nombre del atajo<input class="input" data-am="shortcut" value="${esc(GM.applemusic.cfg().shortcut)}"></label>
+          <div class="grid-2" style="margin-top:12px">
+            <button class="btn" data-action="am-help">📋 Cómo crear el atajo</button>
+            <button class="btn primary" data-action="am-lists">🎧 Ver las listas</button>
+          </div>` : `
         <div class="row" style="margin:12px 0 8px"><div style="flex:1"><b>Empezar al entrenar</b><div class="muted" style="font-size:12.5px">Suena al pulsar «¡A entrenar!» y se para al terminar</div></div>
           <button class="check ${GM.music.cfg().autoplay ? 'on' : ''}" data-action="music-autoplay" aria-label="Empezar al entrenar">✓</button></div>
         <div class="row" style="margin-bottom:8px"><div style="flex:1"><b>Orden aleatorio</b></div>
           <button class="check ${GM.music.cfg().shuffle ? 'on' : ''}" data-action="music-shuffle" aria-label="Orden aleatorio">✓</button></div>
         <label class="field">Volumen<input type="range" min="0" max="1" step="0.05" value="${GM.music.cfg().volume}" data-music="volume"></label>
-        <button class="btn block" style="margin-top:12px" data-action="music-download">⬇️ Descargar para usar sin conexión (12 MB)</button>
+        <button class="btn block" style="margin-top:12px" data-action="music-download">⬇️ Descargar para usar sin conexión (12 MB)</button>`}
         <details class="table-toggle"><summary>Canciones y créditos</summary>
           <ol class="steps" style="margin-top:8px">${GM.MUSIC.map(t => `<li><b>${t.title}</b> <span class="muted">· ${t.mood}</span></li>`).join('')}</ol>
           <p class="muted" style="font-size:12px">${GM.MUSIC_CREDIT}. Animaciones 3D de los ejercicios: ExerciseDB.</p>
@@ -813,7 +880,10 @@
       case 'start':
         if (a) { closeModal(); return go('hoy'); }
         S.startSession(d.day); closeModal(); go('hoy');
-        if (GM.music.cfg().autoplay) GM.music.play();
+        if (GM.music.cfg().autoplay) {
+          if (GM.music.cfg().source === 'apple') GM.applemusic.play(GM.applemusic.forDay(d.day));
+          else GM.music.play();
+        }
         GM.pwa.keepAwake(true);
         GM.coach.shout('start');
         break;
@@ -919,6 +989,13 @@
       case 'set-mode': GM.theme.set({ mode: d.mode }); render(); break;
       case 'set-accent': GM.theme.set({ accent: d.accent }); render(); break;
 
+      // Apple Music
+      case 'am-source': GM.music.setCfg({ source: d.source }); if (d.source === 'apple') GM.music.pause(); render(); break;
+      case 'am-play': GM.applemusic.play(d.key); break;
+      case 'am-create': GM.applemusic.create(d.key); closeModal(); break;
+      case 'am-lists': amListsModal(); break;
+      case 'am-help': openModal('Atajo para Apple Music', amSteps()); break;
+
       // Música
       case 'music-toggle': GM.music.toggle(); break;
       case 'music-next': GM.music.next(); break;
@@ -991,6 +1068,8 @@
       S.save();
     } else if (t.matches('[data-music="volume"]')) {
       GM.music.setVolume(Number(t.value));
+    } else if (t.matches('[data-am="shortcut"]')) {
+      GM.applemusic.setCfg({ shortcut: t.value.trim() || 'Carmaikel Música' });
     } else if (t.matches('[data-health]')) {
       S.state.profile.health = Object.assign(GM.health.cfg(), { shortcut: t.value.trim() || 'Carmaikel Salud' });
       S.save();
