@@ -24,6 +24,17 @@
       <div style="flex:1;min-width:0"><b>${w.name}</b><div class="muted" style="font-size:13px">${w.detail}</div></div>
       ${w.anim ? `<button class="warm-anim" data-action="tech" data-key="${w.anim}" data-group="${gkey || ''}" data-title="${esc(w.name)}" data-detail="${esc(w.detail)}" aria-label="Ver ${esc(w.name)} en grande">${GM.anim.html(w.anim, gkey, 'mini')}</button>` : ''}
     </div>`;
+  /* Mini reproductor de música */
+  const musicBar = () => {
+    const t = GM.music.current(), on = GM.music.playing();
+    return `<div class="music-bar" id="music-bar">
+      <span class="music-eq ${on ? 'on' : ''}" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="music-info"><b>${esc(t.title)}</b><small>${on ? esc(t.mood) : 'Música en pausa'}</small></div>
+      <button class="icon-btn" data-action="music-prev" aria-label="Anterior">⏮</button>
+      <button class="music-play" data-action="music-toggle" aria-label="${on ? 'Pausar' : 'Reproducir'}">${on ? '❚❚' : '▶'}</button>
+      <button class="icon-btn" data-action="music-next" aria-label="Siguiente">⏭</button>
+    </div>`;
+  };
   const groupChip = g => `<span class="chip"><i style="background:${GM.GROUPS[g].color}"></i>${GM.GROUPS[g].name}</span>`;
   const scheme = ex => `${ex.sets}×${ex.reps}${ex.unit === 'seg' ? ' s' : ''}`;
 
@@ -228,6 +239,7 @@
         </div>
         <div class="row" style="margin-top:10px"><div class="progress" style="flex:1"><div style="width:${total ? (done / total) * 100 : 0}%"></div></div><small class="kbd">${done}/${total}</small></div>
       </section>
+      ${musicBar()}
 
       <details class="card" ${warmDone < warmItems.length && done === 0 ? 'open' : ''}>
         <summary class="row" style="cursor:pointer;list-style:none">
@@ -483,7 +495,7 @@
     const best = S.bestE1RM(id);
     const last = S.lastPerformance(id);
     openModal(ex.name, `
-      ${GM.anim.html(id, ex.group, 'big')}
+      ${GM.anim.html(id, ex.group, 'big')}${GM.anim.hasGif(id) ? '<div class="anim-credit">Animación 3D: ExerciseDB · sin conexión se ve la figura</div>' : ''}
       <div class="chips">${groupChip(ex.group)}${(ex.secondary || []).map(groupChip).join('')}</div>
       <div class="tip" style="font-size:13px;color:var(--text-2)">💡 ${ex.tip}</div>
       ${videoBtn(ex.name)}
@@ -719,6 +731,20 @@
         ${S.usingSaved() ? '<p class="muted" style="font-size:12.5px;margin:8px 0 0">Elegir un número de días cambia al programa generado por el coach.</p>' : ''}
       </section>
       <section class="card">
+        <div class="card-head"><h3>🎵 Música</h3><small id="music-cached"></small></div>
+        ${musicBar()}
+        <div class="row" style="margin:12px 0 8px"><div style="flex:1"><b>Empezar al entrenar</b><div class="muted" style="font-size:12.5px">Suena al pulsar «¡A entrenar!» y se para al terminar</div></div>
+          <button class="check ${GM.music.cfg().autoplay ? 'on' : ''}" data-action="music-autoplay" aria-label="Empezar al entrenar">✓</button></div>
+        <div class="row" style="margin-bottom:8px"><div style="flex:1"><b>Orden aleatorio</b></div>
+          <button class="check ${GM.music.cfg().shuffle ? 'on' : ''}" data-action="music-shuffle" aria-label="Orden aleatorio">✓</button></div>
+        <label class="field">Volumen<input type="range" min="0" max="1" step="0.05" value="${GM.music.cfg().volume}" data-music="volume"></label>
+        <button class="btn block" style="margin-top:12px" data-action="music-download">⬇️ Descargar para usar sin conexión (12 MB)</button>
+        <details class="table-toggle"><summary>Canciones y créditos</summary>
+          <ol class="steps" style="margin-top:8px">${GM.MUSIC.map(t => `<li><b>${t.title}</b> <span class="muted">· ${t.mood}</span></li>`).join('')}</ol>
+          <p class="muted" style="font-size:12px">${GM.MUSIC_CREDIT}. Animaciones 3D de los ejercicios: ExerciseDB.</p>
+        </details>
+      </section>
+      <section class="card">
         <div class="card-head"><h3>❤️ Apple Salud</h3><small>${GM.health.cfg().enabled ? 'Activado' : 'Desactivado'}</small></div>
         <p class="muted" style="font-size:13px;margin:-4px 0 12px">Al terminar cada entrenamiento la app abre el atajo <b>${esc(GM.health.cfg().shortcut)}</b>, que lo guarda en Salud como entrenamiento de fuerza con su duración y calorías estimadas${p.bodyweight ? '' : ` (pon tu peso en Perfil para calcularlas mejor; ahora usa ${GM.health.DEFAULT_KG} kg)`}.</p>
         <div class="row" style="margin-bottom:12px"><div style="flex:1"><b>Enviar a Apple Salud</b><div class="muted" style="font-size:12.5px">Solo en iPhone</div></div>
@@ -787,6 +813,7 @@
       case 'start':
         if (a) { closeModal(); return go('hoy'); }
         S.startSession(d.day); closeModal(); go('hoy');
+        if (GM.music.cfg().autoplay) GM.music.play();
         GM.pwa.keepAwake(true);
         GM.coach.shout('start');
         break;
@@ -824,10 +851,11 @@
         openModal('¿Abandonar?', `<p>¿Te vas a rajar, ${esc(S.state.profile.name)}? Se perderá lo que llevas de sesión.</p>
           <div class="grid-2"><button class="btn primary" data-close>¡Sigo! 💪</button><button class="btn danger" data-action="cancel-confirm">Abandonar</button></div>`);
         break;
-      case 'cancel-confirm': S.cancelSession(); rest.stop(); GM.pwa.keepAwake(false); closeModal(); go('hoy'); break;
+      case 'cancel-confirm': GM.music.pause(); S.cancelSession(); rest.stop(); GM.pwa.keepAwake(false); closeModal(); go('hoy'); break;
       case 'finish': finishSession(); break;
       case 'finish-confirm': {
         const notes = ($('#finish-notes') || {}).value || '';
+        GM.music.pause();
         lastFinish = S.finishSession(notes); rest.stop(); GM.pwa.keepAwake(false); closeModal(); go('hoy');
         // Envío automático a Apple Salud (dentro del toque del usuario, para que iOS abra Atajos)
         if (lastFinish && GM.health.cfg().enabled && GM.health.isIOS()) { GM.health.send(lastFinish.session); render(); }
@@ -884,12 +912,26 @@
 
       // Técnica y tema
       case 'tech':
-        openModal(d.title, `${GM.anim.html(d.key, d.group, 'big')}
+        openModal(d.title, `${GM.anim.html(d.key, d.group, 'big')}${GM.anim.hasGif(d.key) ? '<div class="anim-credit">Animación 3D: ExerciseDB · sin conexión se ve la figura</div>' : ''}
           <div class="tip" style="font-size:14px;color:var(--text-2)">💡 ${esc(d.detail)}</div>
           ${videoBtn(d.title)}`);
         break;
       case 'set-mode': GM.theme.set({ mode: d.mode }); render(); break;
       case 'set-accent': GM.theme.set({ accent: d.accent }); render(); break;
+
+      // Música
+      case 'music-toggle': GM.music.toggle(); break;
+      case 'music-next': GM.music.next(); break;
+      case 'music-prev': GM.music.prev(); break;
+      case 'music-autoplay': GM.music.setCfg({ autoplay: !GM.music.cfg().autoplay }); render(); break;
+      case 'music-shuffle': GM.music.setCfg({ shuffle: !GM.music.cfg().shuffle }); render(); break;
+      case 'music-download':
+        el.disabled = true;
+        GM.music.downloadAll((n, t) => { el.textContent = `Descargando… ${n}/${t}`; }).then(n => {
+          el.textContent = n === GM.MUSIC.length ? '✅ Música guardada en el móvil' : `⚠️ Guardadas ${n}/${GM.MUSIC.length}. Inténtalo con conexión`;
+          el.disabled = false; updateMusicCached();
+        });
+        break;
 
       // Apple Salud
       case 'health-toggle':
@@ -947,6 +989,8 @@
       const s = S.state.active.exercises[t.dataset.ei].sets[t.dataset.si];
       s[t.dataset.field] = t.value.replace(',', '.');
       S.save();
+    } else if (t.matches('[data-music="volume"]')) {
+      GM.music.setVolume(Number(t.value));
     } else if (t.matches('[data-health]')) {
       S.state.profile.health = Object.assign(GM.health.cfg(), { shortcut: t.value.trim() || 'Carmaikel Salud' });
       S.save();
@@ -980,6 +1024,10 @@
   });
   if (S.state.active) GM.pwa.keepAwake(true);
   GM.theme.apply();
+  // el mini reproductor se actualiza solo, sin repintar la pantalla
+  GM.music.onChange(() => { const bar = $('#music-bar'); if (bar) bar.outerHTML = musicBar(); });
+  function updateMusicCached() { const el = $('#music-cached'); if (el) GM.music.cachedCount().then(n => { el.textContent = n ? `${n}/${GM.MUSIC.length} sin conexión` : ''; }); }
+  document.addEventListener('click', e => { if (e.target.closest('[data-tab="ajustes"]')) setTimeout(updateMusicCached, 50); });
   document.addEventListener('gm:theme', () => { if (!S.state.active) render(); });
 
   render();

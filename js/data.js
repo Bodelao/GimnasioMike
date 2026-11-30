@@ -202,3 +202,35 @@ GM.PROGRAMS.mareque = {
   schedule: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']
 };
 GM.SAVED_PROGRAMS = ['mareque'];
+
+/* ---------- Animaciones 3D (ExerciseDB, versión gratuita) ----------
+   Se cargan desde su servidor cuando hay conexión; sus condiciones no permiten
+   guardarlas, así que no se copian a la app ni a la caché offline.
+   Sin conexión (o si no hay equivalente) se muestra la figura animada propia. */
+GM.GIF_BASE = 'https://static.exercisedb.dev/media/';
+GM.GIFS = {
+  press_banca: 'EIeI8Vf', press_inclinado_mc: 'ns0SIbU', aperturas_polea: 'Pr9Rhf4', fondos_paralelas: '9WTm7dq',
+  press_maquina: 'wDN97Ca', dominadas: 'lBDjFxJ', remo_barra: 'eZyBC3j', jalon_pecho: 'LEprlgG', remo_mancuerna: 'BJ0Hz5L',
+  remo_polea_baja: 'A3P4O0R', peso_muerto: 'ila4NZS', press_militar: 'Kyd9Rz5', press_arnold: 'eOrFCnx',
+  elevaciones_lat: 'DsgkuIt', face_pull: 'ZfyAGhK', curl_barra: '25GPyDY', curl_martillo: '2NpxjC1', curl_inclinado: 'ae9UoXQ',
+  press_frances: 'h8LFzo9', extension_polea: '3ZflifB', press_cerrado: 'J6Dx1Mu', sentadilla: 'qXTaZnJ', prensa: '10Z2DXU',
+  sentadilla_bulgara: 'qx4fgX7', zancadas: 'IZVHb27', peso_muerto_rumano: 'rR0LJzx', hip_thrust: 'qKBpF7I',
+  gemelo_pie: 'dPmaUaU', gemelo_sentado: 'ipvgBnC', plancha: 'VBAWRPG', rueda_abdominal: 'NAgVB3t', elev_piernas: 'I3tsCnC',
+  crunch_polea: 'CUmLRTA', pallof: '9pa4H5m', press_hombro_mc: 'znQUdHY', press_plano_mc: 'SpYC0Kp',
+  press_inclinado_barra: '3TZduzM', peck_deck: 'xLYSdtg', ext_triceps_cabeza: '2IxROQ1', pullover_polea: 'x69MAlq',
+  remo_maquina: 'fUBheHs', curl_mancuernas: 'NbVPDMW', sentadilla_hack: 'Qa55kX1', gemelo_prensa: 'ykHcWme',
+  aduccion: 'hBGWILP', pajaros_peck: 'EAs3xL9'
+  // sin equivalente en la versión gratuita: extension_cuad, curl_femoral, curl_femoral_sent, abduccion
+};
+
+/* ---------- Música para entrenar ----------
+   Kevin MacLeod (incompetech.com) · Licencia Creative Commons Attribution 4.0 */
+GM.MUSIC = [
+  { file: 'music/volatile-reaction.mp3',    title: 'Volatile Reaction',    mood: 'Rock electrónico' },
+  { file: 'music/movement-proposition.mp3', title: 'Movement Proposition', mood: 'Electrónica' },
+  { file: 'music/rocket.mp3',               title: 'Rocket',               mood: 'Rock' },
+  { file: 'music/hard-boiled.mp3',          title: 'Hard Boiled',          mood: 'Funk de acción' },
+  { file: 'music/exit-the-premises.mp3',    title: 'Exit the Premises',    mood: 'Electrónica intensa' },
+  { file: 'music/gearhead.mp3',             title: 'Gearhead',             mood: 'Industrial' }
+];
+GM.MUSIC_CREDIT = 'Música: Kevin MacLeod (incompetech.com) · Licencia CC BY 4.0';

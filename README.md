@@ -42,6 +42,9 @@ python3 -m http.server 8000   # y abre http://localhost:8000
 | **Progreso** | 1RM estimado por ejercicio (Epley), volumen semanal, equilibrio real de los últimos 7 días y un mapa de constancia de 20 semanas. Cada gráfica tiene su tabla de datos. |
 | **Historial** | Todas tus sesiones con detalle de series, récords (PR) y notas. |
 | **Técnica** | Cada ejercicio y cada ejercicio de calentamiento tiene una **animación** que muestra el movimiento y resalta el músculo que trabaja. Pulsa la animación para verla en grande. El botón **Ver vídeo** busca vídeos de técnica en YouTube (necesita conexión). |
+| **Animaciones 3D** | Con conexión, cada ejercicio muestra una animación 3D realista de [ExerciseDB](https://exercisedb.dev) (versión gratuita) con el músculo resaltado. Sin conexión, o en los 4 ejercicios sin equivalente, se ve la figura animada propia. Las animaciones de ExerciseDB no se guardan en la app porque sus condiciones no lo permiten. |
+| **Música** | Reproductor propio con 6 temas para entrenar de Kevin MacLeod ([incompetech.com](https://incompetech.com), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Empieza al iniciar la sesión, se controla desde la pantalla de bloqueo y se puede descargar para usarla sin conexión. |
+| **Apple Salud** | Al terminar, la app abre el atajo «Carmaikel Salud» de la app Atajos, que guarda el entrenamiento en Salud. Instrucciones en Ajustes. |
 | **Ajustes** | **Tema** (oscuro, claro o automático + 6 colores de acento), nombre, peso, **nivel de caña** (Motivador / Duro / Sin piedad), sonido, exportar e importar una copia en JSON, borrar los datos, instalar la app y ver su estado (instalada, lista sin conexión, datos protegidos). |
 
 ## Estructura
@@ -57,6 +60,9 @@ js/coach.js       Frases del coach por momento y nivel de intensidad
 js/charts.js      Gráficas en canvas (sin librerías), con los colores del tema
 js/anim.js        Animaciones de técnica: figura articulada en SVG y poses de cada ejercicio
 js/theme.js       Temas: modo oscuro/claro/automático y color de acento
+js/health.js      Envío a Apple Salud mediante un atajo de iOS
+js/music.js       Reproductor de música
+music/            Música (Kevin MacLeod, CC BY 4.0)
 js/pwa.js         Instalación, actualizaciones, pantalla encendida, almacenamiento persistente
 js/app.js         Vistas y eventos
 ```
