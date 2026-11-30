@@ -16,7 +16,7 @@ GM.music = (() => {
   let order = [];
   let pos = 0;
 
-  const cfg = () => Object.assign({ autoplay: true, shuffle: true, volume: 0.8 }, (GM.store && GM.store.state.profile.music) || {});
+  const cfg = () => Object.assign({ autoplay: true, shuffle: true, volume: 0.8, source: 'app' }, (GM.store && GM.store.state.profile.music) || {});
   const setCfg = patch => { GM.store.state.profile.music = Object.assign(cfg(), patch); GM.store.save(); };
   const track = () => GM.MUSIC[order[pos]] || GM.MUSIC[0];
 
