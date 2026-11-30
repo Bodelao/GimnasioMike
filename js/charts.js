@@ -55,7 +55,7 @@ GM.charts = (() => {
   }
 
   function axes(ctx, w, h, pad, max, fmt) {
-    ctx.font = '11px system-ui, sans-serif';
+    ctx.font = '500 12px Barlow, system-ui, sans-serif';
     ctx.fillStyle = C.axis;
     ctx.strokeStyle = C.grid;
     ctx.lineWidth = 1;
@@ -151,7 +151,7 @@ GM.charts = (() => {
       const max = lo + Math.ceil((vmax - lo) / stepY + 0.3) * stepY;
       const scaleY = v => pad.t + (h - pad.t - pad.b) * (1 - (v - lo) / (max - lo));
       // grid
-      ctx.font = '11px system-ui, sans-serif';
+      ctx.font = '500 12px Barlow, system-ui, sans-serif';
       ctx.strokeStyle = C.grid; ctx.fillStyle = C.axis; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       for (let v = lo; v <= max + 1e-9; v += stepY) {
         const y = scaleY(v);
@@ -183,9 +183,9 @@ GM.charts = (() => {
         ctx.beginPath(); ctx.arc(xs[i], scaleY(v), r, 0, Math.PI * 2); ctx.fillStyle = C.mark; ctx.fill();
       });
       // etiqueta directa en el último punto
-      ctx.fillStyle = C.text; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.font = '600 12px system-ui, sans-serif';
+      ctx.fillStyle = C.text; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.font = '700 13px "Barlow Condensed", Barlow, system-ui, sans-serif';
       ctx.fillText(fmt(values[n - 1]), xs[n - 1] - 6, scaleY(values[n - 1]) - 8);
-      ctx.font = '11px system-ui, sans-serif';
+      ctx.font = '500 12px Barlow, system-ui, sans-serif';
       xLabels(ctx, labels, xs, h, pad);
       canvas._geom = { xs, scaleY };
     };
