@@ -3,7 +3,7 @@
    Guarda la app en el móvil para que funcione SIN CONEXIÓN en el gimnasio.
    ⚠️ Sube VERSION cada vez que cambies cualquier archivo de la app.
    ========================================================================== */
-const VERSION = 'gm-v0.7.0';
+const VERSION = 'gm-v0.8.0';
 const MUSIC_CACHE = 'gm-music-v1'; // separada: no se borra al actualizar la app
 const ASSETS = [
   './',
@@ -21,6 +21,13 @@ const ASSETS = [
   './js/music.js',
   './js/app.js',
   './img/coach.jpg',
+  './fonts/barlow-latin-400-normal.woff2',
+  './fonts/barlow-latin-500-normal.woff2',
+  './fonts/barlow-latin-600-normal.woff2',
+  './fonts/barlow-latin-700-normal.woff2',
+  './fonts/barlow-condensed-latin-600-normal.woff2',
+  './fonts/barlow-condensed-latin-700-normal.woff2',
+  './fonts/barlow-condensed-latin-800-italic.woff2',
   './icons/favicon-32.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

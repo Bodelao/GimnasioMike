@@ -50,7 +50,7 @@
     const streak = S.weekStreak();
     $('#topbar-right').innerHTML =
       (streak ? `<span class="pill" title="Semanas seguidas cumpliendo objetivo">🔥 ${streak} sem</span>` : '') +
-      `<span class="pill accent" title="Sesiones esta semana">${w.done}/${w.target} esta semana</span>`;
+      `<span class="pill accent" title="Sesiones esta semana">${w.done}/${w.target}<span class="pill-long"> esta semana</span></span>`;
     if (!GM.pwa.online()) $('#topbar-right').insertAdjacentHTML('afterbegin', '<span class="pill offline" title="Todo se guarda en el móvil">📴 Sin conexión</span>');
   }
 
@@ -1024,6 +1024,8 @@
   });
   if (S.state.active) GM.pwa.keepAwake(true);
   GM.theme.apply();
+  // las gráficas se dibujan en canvas: repintarlas cuando la tipografía haya cargado
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (tab === 'progreso') render(); });
   // el mini reproductor se actualiza solo, sin repintar la pantalla
   GM.music.onChange(() => { const bar = $('#music-bar'); if (bar) bar.outerHTML = musicBar(); });
   function updateMusicCached() { const el = $('#music-cached'); if (el) GM.music.cachedCount().then(n => { el.textContent = n ? `${n}/${GM.MUSIC.length} sin conexión` : ''; }); }
